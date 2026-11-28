@@ -31,6 +31,7 @@ class EzMonoChromeColorsSetting extends StatelessWidget {
         config,
         style: config.isDark
             ? ElevatedButton.styleFrom(
+                backgroundBuilder: ezSelfBuilder,
                 backgroundColor: ywt.darkSurface,
                 foregroundColor: Colors.white,
                 iconColor: Colors.white,
@@ -40,6 +41,7 @@ class EzMonoChromeColorsSetting extends StatelessWidget {
                 textStyle: config.bodyStyle?.copyWith(color: Colors.white),
               )
             : ElevatedButton.styleFrom(
+                backgroundBuilder: ezSelfBuilder,
                 backgroundColor: ywt.lightSurface,
                 foregroundColor: Colors.black,
                 iconColor: Colors.black,

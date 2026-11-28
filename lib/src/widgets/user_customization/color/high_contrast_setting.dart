@@ -35,6 +35,7 @@ class EzHighContrastColorsSetting extends StatelessWidget {
         config,
         style: config.isDark
             ? ElevatedButton.styleFrom(
+                backgroundBuilder: ezSelfBuilder,
                 backgroundColor: ywt.darkSurfaceDim,
                 foregroundColor: Colors.white,
                 iconColor: hceGreen,
@@ -44,6 +45,7 @@ class EzHighContrastColorsSetting extends StatelessWidget {
                 textStyle: config.bodyStyle?.copyWith(color: Colors.white),
               )
             : ElevatedButton.styleFrom(
+                backgroundBuilder: ezSelfBuilder,
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.black,
                 iconColor: hcePurple,
