@@ -158,6 +158,10 @@ class EzTextField extends StatefulWidget {
   final bool readOnly;
   final TextStyle? style;
   final TextAlign textAlign;
+
+  /// Defaults to [TextAlignVertical.center]
+  final TextAlignVertical? textAlignVertical;
+
   final TextInputAction? textInputAction;
   final String? Function(String?)? validator;
 
@@ -189,6 +193,7 @@ class EzTextField extends StatefulWidget {
     this.readOnly = false,
     this.style,
     this.textAlign = TextAlign.center,
+    this.textAlignVertical = TextAlignVertical.center,
     this.textInputAction,
     required this.validator,
   });
@@ -224,6 +229,7 @@ class _EzTextFieldState extends State<EzTextField> {
         readOnly: widget.readOnly,
         style: widget.style,
         textAlign: widget.textAlign,
+        textAlignVertical: widget.textAlignVertical,
         textInputAction: widget.textInputAction,
         validator: widget.validator,
       );
