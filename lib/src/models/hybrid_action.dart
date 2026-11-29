@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 class EzHybridAction {
   final String label;
-  final IconData icon;
+  final Widget icon;
   final void Function()? onPressed;
   final MenuController? menuController;
   final List<Widget>? menuChildren;
@@ -33,7 +33,7 @@ class EzHybridAction {
             heroTag: '${action.label}_FAB',
             onPressed: action.onPressed,
             tooltip: action.label,
-            child: EzIcon(config, action.icon),
+            child: action.icon,
           ),
         );
 
@@ -53,7 +53,7 @@ class EzHybridAction {
             child: EzTextIconButton(
               config,
               label: action.label,
-              icon: EzIcon(config, action.icon),
+              icon: action.icon,
               onPressed: action.onPressed,
             ));
 
