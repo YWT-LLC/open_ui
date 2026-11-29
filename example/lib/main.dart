@@ -48,6 +48,22 @@ final List<RouteBase> routes = <RouteBase>[
   ),
 ];
 
+final GoRouter _router = GoRouter(
+  navigatorKey: ezRootNav,
+  initialLocation: homePath,
+  errorBuilder: (_, __) => const ErrorScreen(),
+  routes: <RouteBase>[
+    // Home
+    GoRoute(
+      path: homePath,
+      name: homeName,
+      pageBuilder: (BuildContext pbc, GoRouterState pbs) =>
+          ezPageBuilder(configWatcher(pbc), pbc, pbs, const HomeScreen()),
+      routes: routes,
+    ),
+  ],
+);
+
 // Define the app //
 
 class OpenUI extends StatelessWidget {
@@ -64,21 +80,7 @@ class OpenUI extends StatelessWidget {
         locale: storedLocale,
         el10n: storedOUILang,
         appCache: OpenUICache(storedLocale, storedLang),
-        routerConfig: GoRouter(
-          navigatorKey: ezRootNav,
-          initialLocation: homePath,
-          errorBuilder: (_, __) => const ErrorScreen(),
-          routes: <RouteBase>[
-            // Home
-            GoRoute(
-              path: homePath,
-              name: homeName,
-              pageBuilder: (BuildContext pbc, GoRouterState pbs) =>
-                  ezPageBuilder(configWatcher(pbc), pbc, pbs, const HomeScreen()),
-              routes: routes,
-            ),
-          ],
-        ),
+        routerConfig: _router,
       );
 }
 

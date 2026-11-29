@@ -147,7 +147,7 @@ Future<void> genVersionTracking({
   try {
     // APP_VERSION //
 
-    await File('$dir/APP_VERSION').writeAsString('1.0.0');
+    await File('$dir/APP_VERSION').writeAsString('0.0.0');
 
     // CHANGELOG.md //
 
@@ -156,10 +156,6 @@ Future<void> genVersionTracking({
     await File('$dir/CHANGELOG.md').writeAsString('''# Changelog
 
 All notable changes to this project will be documented in this file.
-
-## [1.0.0] - ${now.year}-XX-XX
-### Added
-- ${config.appName} V1
 
 ## [0.0.0] - ${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}
 ### Added
@@ -202,7 +198,7 @@ Future<void> genPubspec({
   try {
     await File('$dir/pubspec.yaml').writeAsString('''name: ${config.appName}
 description: "${config.appDescription}"
-version: 1.0.0
+version: 0.0.0
 publish_to: 'none'
 
 environment:
@@ -215,10 +211,9 @@ dependencies:
     sdk: flutter
 
   # Flutter (Google)
-  cupertino_ui: ^1.1.6
   go_router: ^18.1.4
   intl: ^0.20.3
-  material_ui: ^1.11.0
+  material_ui: ^1.11.1
   shared_preferences: ^2.5.6
 
   # Community
@@ -298,6 +293,22 @@ final List<RouteBase> routes = <RouteBase>[
   ),
 ];
 
+final GoRouter _router = GoRouter(
+  navigatorKey: ezRootNav,
+  initialLocation: homePath,
+  errorBuilder: (_, GoRouterState state) => const ErrorScreen(),
+  routes: <RouteBase>[
+    // Home
+    GoRoute(
+      path: homePath,
+      name: homeName,
+      pageBuilder: (BuildContext pbc, GoRouterState pbs) =>
+          ezPageBuilder(configWatcher(pbc), pbc, pbs, const HomeScreen()),
+      routes:routes,
+    ),
+  ],
+);
+
 // Define the app //
 
 class $classCaseAppName extends StatelessWidget {
@@ -319,21 +330,7 @@ class $classCaseAppName extends StatelessWidget {
       locale: storedLocale,
       el10n: storedOUILang,
       appCache: ${classCaseAppName}Cache(storedLocale, storedLang),
-      routerConfig: GoRouter(
-        navigatorKey: ezRootNav,
-        initialLocation: homePath,
-        errorBuilder: (_, GoRouterState state) => const ErrorScreen(),
-        routes: <RouteBase>[
-          // Home
-          GoRoute(
-            path: homePath,
-            name: homeName,
-            pageBuilder: (BuildContext pbc, GoRouterState pbs) =>
-                ezPageBuilder(configWatcher(pbc), pbc, pbs, const HomeScreen()),
-            routes:routes,
-          ),
-        ],
-      ),
+      routerConfig: _router,
     );
 }
 
@@ -496,7 +493,7 @@ class CountFAB extends StatelessWidget {
 // TODO: Complete link placeholders (_PH)
 EzUpdaterFAB updater(EzProvider config) => EzUpdaterFAB(
     config,
-    appVersion: '1.0.0', // TODO: (recommended to) include a check for this in your release scripts
+    appVersion: '0.0.0', // TODO: (recommended to) include a check for this in your release scripts
     versionSource:
         'https://raw.githubusercontent.com/USER_PH/REPO_PH/refs/heads/main/APP_VERSION',
     gPlay:
