@@ -21,7 +21,7 @@ class EzSpacingSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
     final String configKey = config.isDark ? darkSpacingKey : lightSpacingKey;
     final double defaultValue = EzManager.getDefault(configKey);

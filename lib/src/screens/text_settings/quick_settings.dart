@@ -33,7 +33,7 @@ class QuickTextSettings extends StatefulWidget {
 }
 
 class _QuickTextSettingsState extends State<QuickTextSettings> {
-  // Gather the build data //
+  // Define the build data //
 
   final Random random = Random();
   late int resetKey = random.nextInt(rMax);
@@ -52,8 +52,6 @@ class _QuickTextSettingsState extends State<QuickTextSettings> {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
-
     final EdgeInsets wrapPadding = EdgeInsets.only(
       left: widget.config.spacing / 2,
       right: widget.config.spacing / 2,

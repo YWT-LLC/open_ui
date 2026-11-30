@@ -51,9 +51,13 @@ class OpenUIScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
-    final double toolbarHeight = ezToolbarHeight(config, context: context, title: title);
+    final double toolbarHeight = ezToolbarHeight(
+      config,
+      context: context,
+      title: title,
+    );
 
     // Define custom widgets //
 

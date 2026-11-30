@@ -21,7 +21,7 @@ class EzPaddingSetting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
     final String configKey = config.isDark ? darkPaddingKey : lightPaddingKey;
     final double defaultValue = EzManager.getDefault(configKey);

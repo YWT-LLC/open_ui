@@ -231,7 +231,7 @@ class _EzVideoPlayerState extends State<EzVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
     final double controlsHeight =
         (3 * widget.config.marginVal + 2 * (widget.config.iconSize + widget.config.padding));

@@ -33,7 +33,7 @@ class AdvancedTextSettings extends StatefulWidget {
 }
 
 class _AdvancedTextSettingsState extends State<AdvancedTextSettings> {
-  // Gather the build data //
+  // Define the build data //
 
   EzTextSettingType editing = EzTextSettingType.display;
 

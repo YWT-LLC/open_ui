@@ -604,10 +604,13 @@ class ${classCaseAppName}Scaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
-    final double toolbarHeight =
-        ezToolbarHeight(config, context: context, title: appName);
+    final double toolbarHeight = ezToolbarHeight(
+      config,
+      context: context,
+      title: appName,
+    );
 
     // Define custom widgets //
 
