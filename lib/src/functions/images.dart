@@ -24,13 +24,28 @@ ImageProvider ezImageProvider(String path, {double? scale}) {
 /// Wraps an [ImagePicker] in a try/catch
 /// Provide [prefsPath] to auto save successful results to [config]
 Future<String?> ezImagePicker(
+  // Local
   EzProvider config, {
   required BuildContext context,
   required ImageSource source,
+
+  // Image picker
   String? prefsPath,
+  double? maxWidth,
+  double? maxHeight,
+  int? imageQuality,
+  CameraDevice preferredCameraDevice = CameraDevice.rear,
+  bool requestFullMetadata = true,
 }) async {
   try {
-    final XFile? picked = await ImagePicker().pickImage(source: source);
+    final XFile? picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: imageQuality,
+      preferredCameraDevice: preferredCameraDevice,
+      requestFullMetadata: requestFullMetadata,
+    );
     if (picked == null) return null;
 
     if (prefsPath != null) await EzManager.setString(prefsPath, picked.path);
