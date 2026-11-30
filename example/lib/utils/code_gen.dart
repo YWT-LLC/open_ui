@@ -416,13 +416,24 @@ void main() async {
 
 import 'package:open_ui/open_ui.dart';
 
+// App setup //
+
 /// $titleCaseAppName
 const String appName = '$titleCaseAppName';
 
 /// ${config.domainName}.${config.appName}
 const String androidPackage = '${config.domainName}.${config.appName}';
 
-/// Default [EzManager] values
+const Map<String, Type> uniquePairs = <String, Type>{};
+
+const Map<String, Type> neverResetPairs = uniquePairs;
+
+const Map<String, Type> all${classCaseAppName}Pairs = allEzConfigPairs;
+
+// Runtime //
+
+final Map<String, Object> uniqueDefaults = <String, Object>{};
+
 const Map<String, Object> ${camelCaseAppName}Config = <String, Object>${configString()};
 """);
 
