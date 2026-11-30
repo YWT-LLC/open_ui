@@ -61,7 +61,8 @@ class EzIcon extends StatelessWidget {
 
 class EzIconTouch extends StatelessWidget {
   final EzProvider config;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? kid;
   final double? iconSize;
   final EzSwitchColor? iconFill;
   final EzSwitchColor? backgroundFill;
@@ -74,7 +75,8 @@ class EzIconTouch extends StatelessWidget {
   const EzIconTouch(
     this.config, {
     super.key,
-    required this.icon,
+    this.icon,
+    this.kid,
     this.iconSize,
     this.iconFill,
     this.backgroundFill,
@@ -82,7 +84,7 @@ class EzIconTouch extends StatelessWidget {
     this.onLongPress,
     this.enabled = true,
     required this.tooltip,
-  });
+  }) : assert((icon == null) != (kid == null), 'Provide icon or kid, not both');
 
   @override
   Widget build(BuildContext context) => enabled
@@ -98,7 +100,7 @@ class EzIconTouch extends StatelessWidget {
                 fill: backgroundFill,
                 shape: BoxShape.circle,
               ),
-              child: EzIcon(config, icon, fill: iconFill),
+              child: kid ?? EzIcon(config, icon, fill: iconFill),
             ),
           ),
         )
@@ -114,7 +116,7 @@ class EzIconTouch extends StatelessWidget {
                 fill: backgroundFill,
                 shape: BoxShape.circle,
               ),
-              child: EzIcon(config, icon, fill: config.outlineFiller),
+              child: kid ?? EzIcon(config, icon, fill: config.outlineFiller),
             ),
           ),
         );
