@@ -508,7 +508,7 @@ class _HomeScreenState extends State<HomeScreen> with AfterLayoutMixin<HomeScree
                   : EzDivider(
                       config,
                       height: config.spacing * 3,
-                      width: ezTextFieldConstraints(context, prop: 0.333).maxWidth,
+                      width: ezTextFieldConstraints(context, ratio: 0.333).maxWidth,
                     ),
 
               // Flutter path picker (Mac only)

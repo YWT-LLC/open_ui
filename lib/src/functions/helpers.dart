@@ -821,8 +821,8 @@ Future<(Locale, OUILang)> ezStoredL10n() async {
 
 /// threeQs = [widthOf] context * 0.75
 /// min: threeQs, max: min(threeQs, [ScreenSize.small])
-BoxConstraints ezTextFieldConstraints(BuildContext bc, {double prop = 0.75}) {
-  final double chunk = widthOf(bc) * prop;
+BoxConstraints ezTextFieldConstraints(BuildContext bc, {double ratio = 0.75}) {
+  final double chunk = widthOf(bc) * ratio;
 
   return BoxConstraints(
     minWidth: min(chunk, ScreenSize.small.size),
