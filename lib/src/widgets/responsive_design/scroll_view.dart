@@ -134,7 +134,7 @@ class _EzScrollViewState extends State<EzScrollView> {
 
   @override
   Widget build(BuildContext context) {
-    // Define the contextual build data //
+    // Define the build //
 
     Widget core = SingleChildScrollView(
       scrollDirection: widget.scrollDirection,
