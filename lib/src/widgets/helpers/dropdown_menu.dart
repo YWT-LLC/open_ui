@@ -43,7 +43,7 @@ class EzDropdownMenu<T> extends StatelessWidget {
 
     // ScrollView
     this.reverseHands = true,
-    this.showScrollHint = true,
+    this.showScrollHint = false,
 
     // Label
     required this.label,
