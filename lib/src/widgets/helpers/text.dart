@@ -165,6 +165,8 @@ class EzTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final String? Function(String?)? validator;
 
+  // TODO: too tall now
+
   /// [TextFormField] wrapped in a stateful [ConstrainedBox] to auto-handle error text
   /// And some other custom defaults
   const EzTextField({
