@@ -354,34 +354,31 @@ class _ImageSettingState extends State<EzImageSetting> {
               widget.config,
               title: Text(widget.config.ezL10n.gEnterURL, textAlign: TextAlign.center),
               content: Form(
-                child: EzRow(
-                  widget.config,
-                  children: <Widget>[
-                    // Field
-                    Expanded(
-                      child: TextFormField(
-                        autofillHints: const <String>[AutofillHints.url],
-                        autovalidateMode: AutovalidateMode.onUnfocus,
-                        controller: urlController,
-                        enabled: true,
-                        validator: validateUrl,
-                      ),
+                child: EzRow(widget.config, children: <Widget>[
+                  // Field
+                  Expanded(
+                    child: TextFormField(
+                      autofillHints: const <String>[AutofillHints.url],
+                      autovalidateMode: AutovalidateMode.onUnfocus,
+                      controller: urlController,
+                      enabled: true,
+                      validator: validateUrl,
                     ),
-                    widget.config.rowMargin,
+                  ),
+                  widget.config.rowMargin,
 
-                    // Paste
-                    EzIconButton(
-                      widget.config,
-                      onPressed: () async {
-                        final String? clipText =
-                            (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-                        if (clipText != null) urlController.text = clipText;
-                      },
-                      tooltip: widget.config.ezL10n.gPaste,
-                      icon: EzIcon(widget.config, Icons.paste),
-                    ),
-                  ],
-                ),
+                  // Paste
+                  EzIconButton(
+                    widget.config,
+                    onPressed: () async {
+                      final String? clipText =
+                          (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+                      if (clipText != null) urlController.text = clipText;
+                    },
+                    tooltip: widget.config.ezL10n.gPaste,
+                    icon: EzIcon(widget.config, Icons.paste),
+                  ),
+                ]),
               ),
               actions: ezActionPair(
                 widget.config,
@@ -396,9 +393,8 @@ class _ImageSettingState extends State<EzImageSetting> {
                   // Verify that the image is accessible
                   try {
                     final Completer<void> completer = Completer<void>();
-                    final ImageStream stream = NetworkImage(
-                      url,
-                    ).resolve(const ImageConfiguration());
+                    final ImageStream stream =
+                        NetworkImage(url).resolve(const ImageConfiguration());
 
                     late ImageStreamListener listener;
                     listener = ImageStreamListener(
@@ -432,14 +428,8 @@ class _ImageSettingState extends State<EzImageSetting> {
                     return;
                   }
 
-                  // Pop dialogs
-                  if (dCon.mounted) {
-                    Navigator.of(dCon).pop(url);
-                  }
-
-                  if (mCon.mounted) {
-                    Navigator.of(mCon).pop(url);
-                  }
+                  if (dCon.mounted) Navigator.of(dCon).pop(url);
+                  if (mCon.mounted) Navigator.of(mCon).pop(url);
                 },
                 confirmIsDestructive: true,
                 denyMsg: widget.config.ezL10n.gCancel,
