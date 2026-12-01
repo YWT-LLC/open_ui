@@ -64,6 +64,7 @@ class EzIconTouch extends StatelessWidget {
   final IconData? icon;
   final Widget? kid;
   final double? iconSize;
+  final EdgeInsets? padding;
   final EzSwitchColor? iconFill;
   final EzSwitchColor? backgroundFill;
   final VoidCallback? onPressed;
@@ -78,6 +79,7 @@ class EzIconTouch extends StatelessWidget {
     this.icon,
     this.kid,
     this.iconSize,
+    this.padding,
     this.iconFill,
     this.backgroundFill,
     this.onPressed,
@@ -95,7 +97,7 @@ class EzIconTouch extends StatelessWidget {
             onTap: onPressed,
             onLongPress: onLongPress,
             child: Container(
-              padding: EzInsets.wrap(config.padding),
+              padding: padding ?? EzInsets.wrap(config.padding),
               decoration: config.boxDeco(
                 fill: backgroundFill,
                 shape: BoxShape.circle,
@@ -111,7 +113,7 @@ class EzIconTouch extends StatelessWidget {
             onTap: doNothing,
             onLongPress: doNothing,
             child: Container(
-              padding: EzInsets.wrap(config.padding),
+              padding: padding ?? EzInsets.wrap(config.padding),
               decoration: config.boxDeco(
                 fill: backgroundFill,
                 shape: BoxShape.circle,
