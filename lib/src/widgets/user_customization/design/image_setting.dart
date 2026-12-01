@@ -5,7 +5,6 @@
 
 import '../../../../open_ui.dart';
 import 'package:ywt_private/ywt_private.dart' as ywt;
-import './image_editor_io.dart' if (dart.library.html) './image_editor_web.dart';
 
 import 'dart:io';
 import 'dart:async';
