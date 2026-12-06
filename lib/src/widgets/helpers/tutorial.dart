@@ -68,12 +68,6 @@ class EzTutorial extends StatelessWidget {
 
             // Actions
             actions: <Widget>[
-              EzAction(
-                config,
-                text: nextMessage,
-                semantics: nextSemantics,
-                onPressed: onNext,
-              ),
               if (onBack != null)
                 EzAction(
                   config,
@@ -81,6 +75,12 @@ class EzTutorial extends StatelessWidget {
                   semantics: backSemantics,
                   onPressed: onBack!,
                 ),
+              EzAction(
+                config,
+                text: nextMessage,
+                semantics: nextSemantics,
+                onPressed: onNext,
+              ),
             ],
             actionsAlignment: onBack == null
                 ? (config.isLefty ? MainAxisAlignment.start : MainAxisAlignment.end)
