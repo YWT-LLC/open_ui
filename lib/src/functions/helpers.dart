@@ -648,11 +648,19 @@ Widget ezFlag(EzProvider config, {required Locale locale, bool inDistress = fals
   final Widget flag = (locale.countryCode == null)
       ? CountryFlag.fromLanguageCode(
           locale.languageCode,
-          theme: ImageTheme(shape: const Circle(), width: flagPadding),
+          theme: ImageTheme(
+            width: flagPadding,
+            height: flagPadding,
+            shape: const Circle(),
+          ),
         )
       : CountryFlag.fromCountryCode(
           locale.countryCode!,
-          theme: ImageTheme(height: flagPadding, width: flagPadding, shape: const Circle()),
+          theme: ImageTheme(
+            width: flagPadding,
+            height: flagPadding,
+            shape: const Circle(),
+          ),
         );
 
   return inDistress ? Transform.rotate(angle: pi, child: flag) : flag;

@@ -7,8 +7,6 @@ import '../../../../open_ui.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-// TODO: fix ovals
-
 class EzLocaleSetting extends StatefulWidget {
   final EzProvider config;
 
