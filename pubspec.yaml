@@ -10,8 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
 
   # Flutter (Google)
   cupertino_ui: ^1.1.7
@@ -55,7 +53,6 @@ dev_dependencies:
   ## For example app
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
-  xml: ^7.2.0
 
 flutter:
   generate: true
