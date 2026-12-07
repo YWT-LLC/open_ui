@@ -207,8 +207,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
 
   # Flutter (Google)
   go_router: ^18.1.4
@@ -580,15 +578,15 @@ class ${classCaseAppName}Scaffold extends StatelessWidget {
   final String title;
   final Widget body;
   final Widget? footer;
-
-  /// Whether to include [SettingsButton] in the [MenuAnchor]
   final bool showSettings;
 
-  /// [FloatingActionButton]s to add on top of the [EzUpdaterFAB]
   /// BYO spacing widgets
   final List<Widget>? fabs;
 
   final bool isHome;
+
+  /// For YWT
+  final bool settingsA11;
 
   /// Standardized [Scaffold] for all of the Open UI example app's screens
   const ${classCaseAppName}Scaffold(this.config, {
