@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [13.2.1] - 2026-12-07
+### Updated
+- Caching
+- Router configs
+- Hybrid actions
+
 ## [13.2.0] - 2026-11-15
 ### Added
 - Gradient colors
