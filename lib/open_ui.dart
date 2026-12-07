@@ -147,6 +147,8 @@ export 'src/widgets/user_customization/color/high_contrast_setting.dart';
 export 'src/widgets/user_customization/color/mono_chrome_setting.dart';
 
 // Design
+export 'src/widgets/user_customization/design/image_editor_io.dart'
+    if (dart.library.html) 'src/widgets/user_customization/design/image_editor_web.dart';
 export 'src/widgets/user_customization/design/image_setting.dart';
 export 'src/widgets/user_customization/design/margin.dart';
 export 'src/widgets/user_customization/design/padding.dart';

@@ -8,7 +8,7 @@ import '../../../open_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EzTutorial extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final double? top;
   final double? bottom;
   final double? left;
@@ -16,9 +16,12 @@ class EzTutorial extends StatelessWidget {
   final Widget? title;
   final String content;
   final String? contentSemantics;
-  final String acceptMessage;
-  final String? acceptSemantics;
-  final void Function() onAccept;
+  final String nextMessage;
+  final String? nextSemantics;
+  final void Function() onNext;
+  final String? backMessage;
+  final String? backSemantics;
+  final void Function()? onBack;
 
   /// [AlertDialog] wrapped in a [SelectionArea] and [Positioned] widget
   /// Pairs well with [OverlayPortal] for displaying tutorials
@@ -32,10 +35,14 @@ class EzTutorial extends StatelessWidget {
     this.title,
     required this.content,
     this.contentSemantics,
-    required this.acceptMessage,
-    this.acceptSemantics,
-    required this.onAccept,
-  });
+    required this.nextMessage,
+    this.nextSemantics,
+    required this.onNext,
+    this.backMessage,
+    this.backSemantics,
+    this.onBack,
+  }) : assert((backMessage == null) == (onBack == null),
+            'onBack and backMessage must be provided together');
 
   @override
   Widget build(BuildContext context) => Positioned(
@@ -61,10 +68,23 @@ class EzTutorial extends StatelessWidget {
 
             // Actions
             actions: <Widget>[
-              EzAction(config,
-                  text: acceptMessage, semantics: acceptSemantics, onPressed: onAccept),
+              if (onBack != null)
+                EzAction(
+                  config,
+                  text: backMessage!,
+                  semantics: backSemantics,
+                  onPressed: onBack!,
+                ),
+              EzAction(
+                config,
+                text: nextMessage,
+                semantics: nextSemantics,
+                onPressed: onNext,
+              ),
             ],
-            actionsAlignment: config.isLefty ? MainAxisAlignment.start : MainAxisAlignment.end,
+            actionsAlignment: onBack == null
+                ? (config.isLefty ? MainAxisAlignment.start : MainAxisAlignment.end)
+                : MainAxisAlignment.spaceBetween,
 
             // General
             iconPadding: EdgeInsets.zero,

@@ -8,11 +8,11 @@ import '../../../open_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EzIcon extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final IconData? icon;
   final double? size;
 
-  /// Defaults to [EzCP.primaryFill]
+  /// Defaults to [EzProvider.primaryFill]
   final EzSwitchColor? fill;
 
   final List<Shadow>? shadows;
@@ -21,7 +21,7 @@ class EzIcon extends StatelessWidget {
   final bool? applyTextScaling;
   final BlendMode? blendMode;
 
-  /// [Icon] wrapper that responds to [EzCP.iconSize] and supports [Gradient]s
+  /// [Icon] wrapper that responds to [EzProvider.iconSize] and supports [Gradient]s
   const EzIcon(
     this.config,
     this.icon, {
@@ -60,9 +60,11 @@ class EzIcon extends StatelessWidget {
 }
 
 class EzIconTouch extends StatelessWidget {
-  final EzCP config;
-  final IconData icon;
+  final EzProvider config;
+  final IconData? icon;
+  final Widget? kid;
   final double? iconSize;
+  final EdgeInsets? padding;
   final EzSwitchColor? iconFill;
   final EzSwitchColor? backgroundFill;
   final VoidCallback? onPressed;
@@ -74,15 +76,17 @@ class EzIconTouch extends StatelessWidget {
   const EzIconTouch(
     this.config, {
     super.key,
-    required this.icon,
+    this.icon,
+    this.kid,
     this.iconSize,
+    this.padding,
     this.iconFill,
     this.backgroundFill,
     this.onPressed,
     this.onLongPress,
     this.enabled = true,
     required this.tooltip,
-  });
+  }) : assert((icon == null) != (kid == null), 'Provide icon or kid, not both');
 
   @override
   Widget build(BuildContext context) => enabled
@@ -93,12 +97,12 @@ class EzIconTouch extends StatelessWidget {
             onTap: onPressed,
             onLongPress: onLongPress,
             child: Container(
-              padding: EzInsets.wrap(config.padding),
+              padding: padding ?? EzInsets.wrap(config.padding),
               decoration: config.boxDeco(
                 fill: backgroundFill,
                 shape: BoxShape.circle,
               ),
-              child: EzIcon(config, icon, fill: iconFill),
+              child: kid ?? EzIcon(config, icon, fill: iconFill),
             ),
           ),
         )
@@ -109,23 +113,23 @@ class EzIconTouch extends StatelessWidget {
             onTap: doNothing,
             onLongPress: doNothing,
             child: Container(
-              padding: EzInsets.wrap(config.padding),
+              padding: padding ?? EzInsets.wrap(config.padding),
               decoration: config.boxDeco(
                 fill: backgroundFill,
                 shape: BoxShape.circle,
               ),
-              child: EzIcon(config, icon, fill: config.outlineFiller),
+              child: kid ?? EzIcon(config, icon, fill: config.outlineFiller),
             ),
           ),
         );
 }
 
 class EzIconButton extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final Widget icon;
   final double? iconSize;
 
-  /// Optional override, defaults to [EzCP.surfaceFill]
+  /// Optional override, defaults to [EzProvider.surfaceFill]
   final EzSwitchColor? backgroundFill;
 
   final VoidCallback? onPressed;

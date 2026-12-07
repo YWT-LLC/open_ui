@@ -147,7 +147,7 @@ Future<void> genVersionTracking({
   try {
     // APP_VERSION //
 
-    await File('$dir/APP_VERSION').writeAsString('1.0.0');
+    await File('$dir/APP_VERSION').writeAsString('0.0.0');
 
     // CHANGELOG.md //
 
@@ -156,10 +156,6 @@ Future<void> genVersionTracking({
     await File('$dir/CHANGELOG.md').writeAsString('''# Changelog
 
 All notable changes to this project will be documented in this file.
-
-## [1.0.0] - ${now.year}-XX-XX
-### Added
-- ${config.appName} V1
 
 ## [0.0.0] - ${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}
 ### Added
@@ -202,7 +198,7 @@ Future<void> genPubspec({
   try {
     await File('$dir/pubspec.yaml').writeAsString('''name: ${config.appName}
 description: "${config.appDescription}"
-version: 1.0.0
+version: 0.0.0
 publish_to: 'none'
 
 environment:
@@ -211,14 +207,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
 
   # Flutter (Google)
-  cupertino_ui: ^1.1.6
   go_router: ^18.1.4
   intl: ^0.20.3
-  material_ui: ^1.11.0
+  material_ui: ^1.11.1
   shared_preferences: ^2.5.6
 
   # Community
@@ -263,7 +256,7 @@ Future<void> genLib({
   // Create directories //
 
   await ezCmd(
-    EzCM.platform == TargetPlatform.windows
+    EzManager.platform == TargetPlatform.windows
         ? 'mkdir -p lib lib\\utils lib\\widgets lib\\screens'
         : 'mkdir -p lib lib/utils lib/widgets lib/screens',
     dir: dir,
@@ -298,6 +291,22 @@ final List<RouteBase> routes = <RouteBase>[
   ),
 ];
 
+final GoRouter _router = GoRouter(
+  navigatorKey: ezRootNav,
+  initialLocation: homePath,
+  errorBuilder: (_, GoRouterState state) => const ErrorScreen(),
+  routes: <RouteBase>[
+    // Home
+    GoRoute(
+      path: homePath,
+      name: homeName,
+      pageBuilder: (BuildContext pbc, GoRouterState pbs) =>
+          ezPageBuilder(configWatcher(pbc), pbc, pbs, const HomeScreen()),
+      routes:routes,
+    ),
+  ],
+);
+
 // Define the app //
 
 class $classCaseAppName extends StatelessWidget {
@@ -319,21 +328,7 @@ class $classCaseAppName extends StatelessWidget {
       locale: storedLocale,
       el10n: storedOUILang,
       appCache: ${classCaseAppName}Cache(storedLocale, storedLang),
-      routerConfig: GoRouter(
-        navigatorKey: ezRootNav,
-        initialLocation: homePath,
-        errorBuilder: (_, GoRouterState state) => const ErrorScreen(),
-        routes: <RouteBase>[
-          // Home
-          GoRoute(
-            path: homePath,
-            name: homeName,
-            pageBuilder: (BuildContext pbc, GoRouterState pbs) =>
-                ezPageBuilder(configWatcher(pbc), pbc, pbs, const HomeScreen()),
-            routes:routes,
-          ),
-        ],
-      ),
+      routerConfig: _router,
     );
 }
 
@@ -343,7 +338,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
 
-  EzCM.init(
+  EzManager.init(
     appName: appName,
     androidPackage: androidPackage,
     assetPaths: <String>{},
@@ -352,7 +347,7 @@ void main() async {
     l10nFallback: await OUILang.delegate.load(americanEnglish),
     preferences: await SharedPreferencesWithCache.create(
       cacheOptions: SharedPreferencesWithCacheOptions(
-        allowList: allEZConfigKeys.keys.toSet(),
+        allowList: allEzConfigPairs.keys.toSet(),
       ),
     ),
     defaults: ${camelCaseAppName}Config,
@@ -419,13 +414,24 @@ void main() async {
 
 import 'package:open_ui/open_ui.dart';
 
+// App setup //
+
 /// $titleCaseAppName
 const String appName = '$titleCaseAppName';
 
 /// ${config.domainName}.${config.appName}
 const String androidPackage = '${config.domainName}.${config.appName}';
 
-/// Default [EzCM] values
+const Map<String, Type> uniquePairs = <String, Type>{};
+
+const Map<String, Type> neverResetPairs = uniquePairs;
+
+const Map<String, Type> all${classCaseAppName}Pairs = allEzConfigPairs;
+
+// Runtime //
+
+final Map<String, Object> uniqueDefaults = <String, Object>{};
+
 const Map<String, Object> ${camelCaseAppName}Config = <String, Object>${configString()};
 """);
 
@@ -449,7 +455,7 @@ class ${classCaseAppName}Cache extends EzAppCache {
   void init(_) {}
 
   @override
-  Future<void> rebuild(EzCP config) async {
+  Future<void> rebuild(EzProvider config) async {
     if (_locale != config.locale) {
       _l10n = await $l10nClass.delegate.load(config.locale);
       _locale = config.locale;
@@ -457,9 +463,9 @@ class ${classCaseAppName}Cache extends EzAppCache {
   }
 }
 
-${classCaseAppName}Cache _cache(EzCP config) => config.appCache! as ${classCaseAppName}Cache;
+${classCaseAppName}Cache _cache(EzProvider config) => config.appCache! as ${classCaseAppName}Cache;
 
-Lang l10n(EzCP config) => _cache(config)._l10n;
+Lang l10n(EzProvider config) => _cache(config)._l10n;
 """);
 
     // export.dart
@@ -480,7 +486,7 @@ import 'package:open_ui/open_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CountFAB extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final void Function() count;
 
   const CountFAB(this.config, this.count, {super.key});
@@ -494,9 +500,9 @@ class CountFAB extends StatelessWidget {
 }
 
 // TODO: Complete link placeholders (_PH)
-EzUpdaterFAB updater(EzCP config) => EzUpdaterFAB(
+EzUpdaterFAB updater(EzProvider config) => EzUpdaterFAB(
     config,
-    appVersion: '1.0.0', // TODO: (recommended to) include a check for this in your release scripts
+    appVersion: '0.0.0', // TODO: (recommended to) include a check for this in your release scripts
     versionSource:
         'https://raw.githubusercontent.com/USER_PH/REPO_PH/refs/heads/main/APP_VERSION',
     gPlay:
@@ -516,7 +522,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsButton extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// [BuildContext] to call [GoRouter.goNamed] with
   final BuildContext parentContext;
@@ -534,7 +540,7 @@ class SettingsButton extends StatelessWidget {
 }
 
 class OUICredits extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final String _label;
 
   /// [EzMenuButton] for opening Open UI's product page
@@ -568,19 +574,19 @@ import 'package:open_ui/open_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ${classCaseAppName}Scaffold extends StatelessWidget {
-  final EzCP config;  
+  final EzProvider config;  
   final String title;
   final Widget body;
   final Widget? footer;
-
-  /// Whether to include [SettingsButton] in the [MenuAnchor]
   final bool showSettings;
 
-  /// [FloatingActionButton]s to add on top of the [EzUpdaterFAB]
   /// BYO spacing widgets
   final List<Widget>? fabs;
 
   final bool isHome;
+
+  /// For YWT
+  final bool settingsA11;
 
   /// Standardized [Scaffold] for all of the Open UI example app's screens
   const ${classCaseAppName}Scaffold(this.config, {
@@ -596,10 +602,13 @@ class ${classCaseAppName}Scaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
-    final double toolbarHeight =
-        ezToolbarHeight(config, context: context, title: appName);
+    final double toolbarHeight = ezToolbarHeight(
+      config,
+      context: context,
+      title: appName,
+    );
 
     // Define custom widgets //
 
@@ -669,7 +678,7 @@ class ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EzCP>(builder: (_, EzCP config, __) => ${classCaseAppName}Scaffold(
+    return Consumer<EzProvider>(builder: (_, EzProvider config, __) => ${classCaseAppName}Scaffold(
         config,
         body: EzScreen(
           config,
@@ -738,7 +747,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EzCP>(builder: (_, EzCP config, __) => ${classCaseAppName}Scaffold(
+    return Consumer<EzProvider>(builder: (_, EzProvider config, __) => ${classCaseAppName}Scaffold(
         config,
         body: EzScreen(
           config,
@@ -789,8 +798,8 @@ class SettingsHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EzCP>(
-      builder: (_, EzCP config, __) => ${classCaseAppName}Scaffold(
+    return Consumer<EzProvider>(
+      builder: (_, EzProvider config, __) => ${classCaseAppName}Scaffold(
         config,
         title: config.ezL10n.gSettings,
         body: EzScreen(
@@ -805,8 +814,8 @@ class SettingsHubScreen extends StatelessWidget {
                 title: config.ezL10n.gGlobal,
                 icon: EzIcon(
                   config,
-                  EzCM.onMobile
-                      ? EzCM.platform == TargetPlatform.iOS
+                  EzManager.onMobile
+                      ? EzManager.platform == TargetPlatform.iOS
                           ? Icons.phone_iphone
                           : Icons.phone_android
                       : Icons.computer,
@@ -831,7 +840,7 @@ class SettingsHubScreen extends StatelessWidget {
                   EzSubSetting.qckColor,
                   EzSubSetting.advColor,
                 ],
-                fromStorage: () => (secondary ?? EzCM.get(advancedColorsKey) == true)
+                fromStorage: () => (secondary ?? EzManager.get(advancedColorsKey) == true)
                     ? EzSubSetting.advColor
                     : EzSubSetting.qckColor,
                 build: (EzSubSetting subSec) => EzColorSettings(config, target: subSec),
@@ -851,7 +860,7 @@ class SettingsHubScreen extends StatelessWidget {
                   EzSubSetting.butDesign,
                   EzSubSetting.pagDesign,
                 ],
-                fromStorage: () => (secondary ?? EzCM.get(pageTabKey) == true)
+                fromStorage: () => (secondary ?? EzManager.get(pageTabKey) == true)
                     ? EzSubSetting.pagDesign
                     : EzSubSetting.butDesign,
                 build: (EzSubSetting subSec) => EzDesignSettings(config, target: subSec),
@@ -871,7 +880,7 @@ class SettingsHubScreen extends StatelessWidget {
                   EzSubSetting.qckText,
                   EzSubSetting.advText,
                 ],
-                fromStorage: () => (secondary ?? EzCM.get(advancedTextKey) == true)
+                fromStorage: () => (secondary ?? EzManager.get(advancedTextKey) == true)
                     ? EzSubSetting.advText
                     : EzSubSetting.qckText,
                 build: (EzSubSetting subSec) => EzTextSettings(config, target: subSec),
@@ -932,7 +941,7 @@ Future<void> genL10n({
   // Gather setup //
 
   final String snakeName = ezClassToSnake(l10nClassName(config));
-  final String arbPath = EzCM.platform == TargetPlatform.windows
+  final String arbPath = EzManager.platform == TargetPlatform.windows
       ? getArbDir(config).replaceAll('/', '\\')
       : getArbDir(config);
 

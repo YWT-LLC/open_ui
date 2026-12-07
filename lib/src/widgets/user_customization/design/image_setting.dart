@@ -5,7 +5,6 @@
 
 import '../../../../open_ui.dart';
 import 'package:ywt_private/ywt_private.dart' as ywt;
-import './image_editor_io.dart' if (dart.library.html) './image_editor_web.dart';
 
 import 'dart:io';
 import 'dart:async';
@@ -15,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 class EzImageSetting extends StatefulWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// [config] key for the path
   final String pathKey;
@@ -44,6 +43,10 @@ class EzImageSetting extends StatefulWidget {
   /// null will display a choice to the user
   final bool? setColors;
 
+  /// Which theme's [ColorScheme] [setColors] updates
+  /// null follows [EzManager.updateBoth] and [EzProvider.isDark]
+  final Brightness? brightness;
+
   /// Whether the [EzImageEditor] should be displayed upon successful image selection
   /// [AssetImage]s cannot be edited/will be skipped
   final bool showEditor;
@@ -63,6 +66,7 @@ class EzImageSetting extends StatefulWidget {
     this.allowClear = true,
     this.clearLabel,
     this.setColors,
+    this.brightness,
     this.showEditor = true,
     this.showFitOption = true,
   });
@@ -74,8 +78,8 @@ class EzImageSetting extends StatefulWidget {
 class _ImageSettingState extends State<EzImageSetting> {
   // Define the build data //
 
-  late String? currPath = EzCM.get(widget.pathKey);
-  late BoxFit? currFit = (widget.fitKey == null) ? null : boxFitLib[EzCM.get(widget.fitKey!)];
+  late String? currPath = EzManager.get(widget.pathKey);
+  late BoxFit? currFit = (widget.fitKey == null) ? null : boxFitLib[EzManager.get(widget.fitKey!)];
 
   bool fromLocal = false;
 
@@ -95,7 +99,7 @@ class _ImageSettingState extends State<EzImageSetting> {
     if (currPath == null || currPath == noImageValue) return;
 
     final String credits =
-        (widget.creditsKey == null) ? currPath : (EzCM.get(widget.creditsKey!) ?? currPath);
+        (widget.creditsKey == null) ? currPath : (EzManager.get(widget.creditsKey!) ?? currPath);
 
     return showDialog(
       context: context,
@@ -117,7 +121,7 @@ class _ImageSettingState extends State<EzImageSetting> {
 
   /// Cleanup any custom [File]s
   Future<void> fileCleanup() async {
-    if (!EzCM.isKeyAsset(widget.pathKey)) {
+    if (!EzManager.isKeyAsset(widget.pathKey)) {
       try {
         final File toDelete = File(widget.pathKey);
         await toDelete.delete();
@@ -153,7 +157,7 @@ class _ImageSettingState extends State<EzImageSetting> {
     final bool isColor = storedIsColor(newPath);
 
     // Edit image (when applicable)
-    if (!isColor && fromLocal && widget.showEditor && !kIsWeb && !EzCM.isPathAsset(newPath)) {
+    if (!isColor && fromLocal && widget.showEditor && !kIsWeb && !EzManager.isPathAsset(newPath)) {
       if (mounted) {
         final Future<dynamic> Function(String path) toDo = await showDialog(
           context: context,
@@ -205,7 +209,7 @@ class _ImageSettingState extends State<EzImageSetting> {
     }
 
     // Set the new path
-    final bool setPath = await EzCM.setString(widget.pathKey, newPath);
+    final bool setPath = await EzManager.setString(widget.pathKey, newPath);
     if (!setPath) {
       (mounted)
           ? ezLogAlert(
@@ -220,18 +224,25 @@ class _ImageSettingState extends State<EzImageSetting> {
 
     // Update the theme (conditionally)
     if (!isColor && updateTheme) {
-      if (EzCM.updateBoth || widget.config.isDark) {
+      final bool updateDark = (widget.brightness == null)
+          ? (EzManager.updateBoth || widget.config.isDark)
+          : widget.brightness == Brightness.dark;
+      final bool updateLight = (widget.brightness == null)
+          ? (EzManager.updateBoth || !widget.config.isDark)
+          : widget.brightness == Brightness.light;
+
+      if (updateDark) {
         // If there is little/no text background opacity, set it to 50%
         // Better to have to turn it down than up, they'll be a lot of images where people suddenly won't be able to read
-        final double? opacity = EzCM.get(darkTextBackgroundOpacityKey);
+        final double? opacity = EzManager.get(darkTextBackgroundOpacityKey);
         if (opacity == null || opacity <= 0.05) {
-          await EzCM.setDouble(darkTextBackgroundOpacityKey, 0.50);
+          await EzManager.setDouble(darkTextBackgroundOpacityKey, 0.50);
         }
 
         final String result = await loadImageColorScheme(newPath, Brightness.dark);
 
         if (result == success) {
-          await EzCM.setString(darkColorSchemeImageKey, newPath);
+          await EzManager.setString(darkColorSchemeImageKey, newPath);
         } else {
           final String errorMsg =
               '$result${ezUrlCheck(newPath) ? '\n\n${widget.config.ezL10n.dsImgPermission}' : ''}';
@@ -246,18 +257,18 @@ class _ImageSettingState extends State<EzImageSetting> {
         }
       }
 
-      if (EzCM.updateBoth || !widget.config.isDark) {
+      if (updateLight) {
         // If there is little/no text background opacity, set it to 50%
         // Better to have to turn it down than up, they'll be a lot of images where people suddenly won't be able to read
-        final double? opacity = EzCM.get(lightTextBackgroundOpacityKey);
+        final double? opacity = EzManager.get(lightTextBackgroundOpacityKey);
         if (opacity == null || opacity <= 0.05) {
-          await EzCM.setDouble(lightTextBackgroundOpacityKey, 0.50);
+          await EzManager.setDouble(lightTextBackgroundOpacityKey, 0.50);
         }
 
         final String result = await loadImageColorScheme(newPath, Brightness.light);
 
         if (result == success) {
-          await EzCM.setString(lightColorSchemeImageKey, newPath);
+          await EzManager.setString(lightColorSchemeImageKey, newPath);
         } else {
           final String errorMsg =
               '$result${ezUrlCheck(newPath) ? '\n\n${widget.config.ezL10n.dsImgPermission}' : ''}';
@@ -278,11 +289,11 @@ class _ImageSettingState extends State<EzImageSetting> {
   /// Build the list of [ImageSource] options
   List<Widget> sourceOptions(BuildContext mCon, StateSetter setModal) {
     final List<Widget> options = <Widget>[];
-    final String? defaultPath = EzCM.getDefault(widget.pathKey);
+    final String? defaultPath = EzManager.getDefault(widget.pathKey);
 
     // From camera
     // Only works on mobile
-    if (!kIsWeb && EzCM.onMobile) {
+    if (!kIsWeb && EzManager.onMobile) {
       options.add(
         ezWrap(
           widget.config,
@@ -343,34 +354,31 @@ class _ImageSettingState extends State<EzImageSetting> {
               widget.config,
               title: Text(widget.config.ezL10n.gEnterURL, textAlign: TextAlign.center),
               content: Form(
-                child: EzRow(
-                  widget.config,
-                  children: <Widget>[
-                    // Field
-                    Expanded(
-                      child: TextFormField(
-                        autofillHints: const <String>[AutofillHints.url],
-                        autovalidateMode: AutovalidateMode.onUnfocus,
-                        controller: urlController,
-                        enabled: true,
-                        validator: validateUrl,
-                      ),
+                child: EzRow(widget.config, children: <Widget>[
+                  // Field
+                  Expanded(
+                    child: TextFormField(
+                      autofillHints: const <String>[AutofillHints.url],
+                      autovalidateMode: AutovalidateMode.onUnfocus,
+                      controller: urlController,
+                      enabled: true,
+                      validator: validateUrl,
                     ),
-                    widget.config.rowMargin,
+                  ),
+                  widget.config.rowMargin,
 
-                    // Paste
-                    EzIconButton(
-                      widget.config,
-                      onPressed: () async {
-                        final String? clipText =
-                            (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-                        if (clipText != null) urlController.text = clipText;
-                      },
-                      tooltip: widget.config.ezL10n.gPaste,
-                      icon: EzIcon(widget.config, Icons.paste),
-                    ),
-                  ],
-                ),
+                  // Paste
+                  EzIconButton(
+                    widget.config,
+                    onPressed: () async {
+                      final String? clipText =
+                          (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+                      if (clipText != null) urlController.text = clipText;
+                    },
+                    tooltip: widget.config.ezL10n.gPaste,
+                    icon: EzIcon(widget.config, Icons.paste),
+                  ),
+                ]),
               ),
               actions: ezActionPair(
                 widget.config,
@@ -385,9 +393,8 @@ class _ImageSettingState extends State<EzImageSetting> {
                   // Verify that the image is accessible
                   try {
                     final Completer<void> completer = Completer<void>();
-                    final ImageStream stream = NetworkImage(
-                      url,
-                    ).resolve(const ImageConfiguration());
+                    final ImageStream stream =
+                        NetworkImage(url).resolve(const ImageConfiguration());
 
                     late ImageStreamListener listener;
                     listener = ImageStreamListener(
@@ -421,14 +428,8 @@ class _ImageSettingState extends State<EzImageSetting> {
                     return;
                   }
 
-                  // Pop dialogs
-                  if (dCon.mounted) {
-                    Navigator.of(dCon).pop(url);
-                  }
-
-                  if (mCon.mounted) {
-                    Navigator.of(mCon).pop(url);
-                  }
+                  if (dCon.mounted) Navigator.of(dCon).pop(url);
+                  if (mCon.mounted) Navigator.of(mCon).pop(url);
                 },
                 confirmIsDestructive: true,
                 denyMsg: widget.config.ezL10n.gCancel,
@@ -460,7 +461,7 @@ class _ImageSettingState extends State<EzImageSetting> {
                 context: context,
                 picking: cleaned,
               );
-              if (chosen != null) await EzCM.setString(widget.pathKey, chosen);
+              if (chosen != null) await EzManager.setString(widget.pathKey, chosen);
             },
             icon: EzIcon(widget.config, Icons.color_lens),
             label: widget.config.ezL10n.dsSolidColor,
@@ -478,7 +479,7 @@ class _ImageSettingState extends State<EzImageSetting> {
             widget.config,
             onPressed: () async {
               await fileCleanup();
-              await EzCM.remove(widget.pathKey);
+              await EzManager.remove(widget.pathKey);
 
               if (mCon.mounted) {
                 Navigator.of(mCon).pop(defaultPath);
@@ -500,7 +501,7 @@ class _ImageSettingState extends State<EzImageSetting> {
             widget.config,
             onPressed: () async {
               await fileCleanup();
-              await EzCM.setString(widget.pathKey, noImageValue);
+              await EzManager.setString(widget.pathKey, noImageValue);
 
               if (mCon.mounted) Navigator.of(mCon).pop(noImageValue);
             },
@@ -631,7 +632,7 @@ class _ImageSettingState extends State<EzImageSetting> {
                   widget.config,
                   onPressed: () async {
                     if (currFit != null && widget.fitKey != null) {
-                      await EzCM.setString(widget.fitKey!, currFit!.name);
+                      await EzManager.setString(widget.fitKey!, currFit!.name);
                     }
                     if (fitContext.mounted) {
                       Navigator.of(fitContext).pop(true);

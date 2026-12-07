@@ -18,7 +18,7 @@ const Color hcError = Color(0xFFFF6700);
 //* Make it so *//
 
 class EzHighContrastColorsSetting extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final ColorScheme dark;
   final ColorScheme light;
 
@@ -35,6 +35,7 @@ class EzHighContrastColorsSetting extends StatelessWidget {
         config,
         style: config.isDark
             ? ElevatedButton.styleFrom(
+                backgroundBuilder: ezSelfBuilder,
                 backgroundColor: ywt.darkSurfaceDim,
                 foregroundColor: Colors.white,
                 iconColor: hceGreen,
@@ -44,6 +45,7 @@ class EzHighContrastColorsSetting extends StatelessWidget {
                 textStyle: config.bodyStyle?.copyWith(color: Colors.white),
               )
             : ElevatedButton.styleFrom(
+                backgroundBuilder: ezSelfBuilder,
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.black,
                 iconColor: hcePurple,
@@ -53,10 +55,10 @@ class EzHighContrastColorsSetting extends StatelessWidget {
                 textStyle: config.bodyStyle?.copyWith(color: Colors.black),
               ),
         onPressed: () => config.rebuildUI(changes: () async {
-          if (EzCM.updateBoth || config.isDark) {
+          if (EzManager.updateBoth || config.isDark) {
             await loadColorScheme(dark, Brightness.dark);
           }
-          if (EzCM.updateBoth || !config.isDark) {
+          if (EzManager.updateBoth || !config.isDark) {
             await loadColorScheme(light, Brightness.light);
           }
         }),

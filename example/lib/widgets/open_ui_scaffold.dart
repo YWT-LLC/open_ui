@@ -11,7 +11,7 @@ import 'package:open_ui/open_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OpenUIScaffold extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final String title;
   final Widget body;
 
@@ -51,9 +51,13 @@ class OpenUIScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gather the contextual theme data //
+    // Define the build data //
 
-    final double toolbarHeight = ezToolbarHeight(config, context: context, title: title);
+    final double toolbarHeight = ezToolbarHeight(
+      config,
+      context: context,
+      title: title,
+    );
 
     // Define custom widgets //
 

@@ -12,7 +12,7 @@ import 'package:image_picker/image_picker.dart';
 
 /// Returns and [AssetImage], [NetworkImage], or [FileImage] based on the [path]
 ImageProvider ezImageProvider(String path, {double? scale}) {
-  if (EzCM.isPathAsset(path)) {
+  if (EzManager.isPathAsset(path)) {
     return AssetImage(path);
   } else if (ezUrlCheck(path)) {
     return NetworkImage(path, scale: scale ?? 1.0);
@@ -24,16 +24,31 @@ ImageProvider ezImageProvider(String path, {double? scale}) {
 /// Wraps an [ImagePicker] in a try/catch
 /// Provide [prefsPath] to auto save successful results to [config]
 Future<String?> ezImagePicker(
-  EzCP config, {
+  // Local
+  EzProvider config, {
   required BuildContext context,
   required ImageSource source,
+
+  // Image picker
   String? prefsPath,
+  double? maxWidth,
+  double? maxHeight,
+  int? imageQuality,
+  CameraDevice preferredCameraDevice = CameraDevice.rear,
+  bool requestFullMetadata = true,
 }) async {
   try {
-    final XFile? picked = await ImagePicker().pickImage(source: source);
+    final XFile? picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: imageQuality,
+      preferredCameraDevice: preferredCameraDevice,
+      requestFullMetadata: requestFullMetadata,
+    );
     if (picked == null) return null;
 
-    if (prefsPath != null) await EzCM.setString(prefsPath, picked.path);
+    if (prefsPath != null) await EzManager.setString(prefsPath, picked.path);
     return picked.path;
   } on Exception catch (e) {
     final String errorMsg = '${config.ezL10n.dsImgSetFailed}\n${e.toString()}';

@@ -9,7 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EzScrollView extends StatefulWidget {
-  final EzCP config;
+  final EzProvider config;
   final ScrollController? controller;
   final bool? thumbVisibility;
 
@@ -134,7 +134,7 @@ class _EzScrollViewState extends State<EzScrollView> {
 
   @override
   Widget build(BuildContext context) {
-    // Define the contextual build data //
+    // Define the build //
 
     Widget core = SingleChildScrollView(
       scrollDirection: widget.scrollDirection,

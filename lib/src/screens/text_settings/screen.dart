@@ -12,17 +12,17 @@ import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EzTextSettings extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// Current sub-page
   final EzSubSetting target;
 
   /// Optional additional reset keys for the dark theme
-  /// [allTextKeys] and [darkOnSurfaceKey] are included by default
+  /// [allTextPairs] and [darkOnSurfaceKey] are included by default
   final Set<String>? resetExtraDark;
 
   /// Optional additional reset keys for the light theme
-  /// [allTextKeys] and [lightOnSurfaceKey] are included by default
+  /// [allTextPairs] and [lightOnSurfaceKey] are included by default
   final Set<String>? resetExtraLight;
 
   /// Shared for both themes
@@ -69,7 +69,7 @@ class EzTextSettings extends StatelessWidget {
 }
 
 class _TextSettings extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
   final EzSubSetting target;
 
   const _TextSettings(this.config, this.target);

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class EzBackFAB extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// [FloatingActionButton] that goes back; [Navigator.pop]
   const EzBackFAB(this.config, {super.key});
@@ -25,7 +25,7 @@ class EzBackFAB extends StatelessWidget {
 }
 
 class EzConfigFAB extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// Dumps everything (except the current [Locale]) by default
   final Set<String>? skip;
@@ -46,7 +46,7 @@ class EzConfigFAB extends StatelessWidget {
             config,
             label: config.ezL10n.ssSaveConfig,
             icon: EzIcon(config, Icons.download),
-            onPressed: () => EzCM.saveConfig(config, context: context, skip: skip),
+            onPressed: () => EzManager.saveConfig(config, context: context, skip: skip),
           ),
           EzMenuButton(
             config,
@@ -59,7 +59,7 @@ class EzConfigFAB extends StatelessWidget {
 }
 
 class EzUpdaterFAB extends StatefulWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// Local app version
   final String appVersion;
@@ -103,16 +103,31 @@ class EzUpdaterFAB extends StatefulWidget {
 class _EzUpdaterState extends State<EzUpdaterFAB> {
   // Define the build data //
 
+  String? url;
+  String? latestVersion;
   bool isLatest = true; // True to start to prevent flickering
 
-  String? url;
-
   /// Platform aware instructions
-  String hardRefresh() => switch (EzCM.platform) {
+  String hardRefresh() => switch (EzManager.platform) {
         TargetPlatform.android || TargetPlatform.iOS => widget.config.ezL10n.gHardRefreshMobile,
         TargetPlatform.macOS => widget.config.ezL10n.gHardRefreshMac,
         _ => widget.config.ezL10n.gHardRefresh,
       };
+
+  List<int>? parseVersion(String version) {
+    final List<int?> digits = version.trim().split('.').map(int.tryParse).toList();
+    if (digits.length != 3 || digits.contains(null)) return null;
+    return digits.cast<int>();
+  }
+
+  /// is [a] higher than [b]?
+  bool isNewer(List<int> a, List<int> b) {
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] > b[i]) return true;
+      if (a[i] < b[i]) return false;
+    } // else, continue
+    return false;
+  }
 
   // Init //
 
@@ -126,7 +141,7 @@ class _EzUpdaterState extends State<EzUpdaterFAB> {
   Future<void> asyncInit() async {
     final bool isGPlay = await isGPlayInstall();
 
-    if (EzCM.onMobile && (isGPlay || EzCM.platform == TargetPlatform.iOS)) {
+    if (EzManager.onMobile && (isGPlay || EzManager.platform == TargetPlatform.iOS)) {
       return; // Don't show for store installs, they will auto-update
     }
 
@@ -135,25 +150,21 @@ class _EzUpdaterState extends State<EzUpdaterFAB> {
     if (response.statusCode != 200) return;
     // Skip on failure - otherwise no internet would return a false positive
 
-    final String latestVersion = response.body;
-    if (latestVersion != widget.appVersion) {
-      final List<int> latestDigits = latestVersion.split('.').map(int.parse).toList();
+    final String latest = response.body.trim();
+    final List<int>? latestDigits = parseVersion(latest);
+    if (latestDigits == null) return; // Ditto
 
-      if (latestDigits.length != 3) return; // Ditto
+    final List<int>? appDigits = parseVersion(widget.appVersion);
+    if (appDigits == null || !isNewer(latestDigits, appDigits)) return;
 
-      final List<int> appDigits = widget.appVersion.split('.').map(int.parse).toList();
-
-      for (int i = 0; i < latestDigits.length; i++) {
-        if (latestDigits[i] > appDigits[i]) {
-          setState(() => isLatest = false);
-          return;
-        } else if (latestDigits[i] < appDigits[i]) {
-          return;
-        } // else, continue
-      }
+    // Respect the user's ignored version (if any)
+    final String? ignored = EzManager.ignoreVersion;
+    if (ignored != null) {
+      final List<int>? ignoredDigits = parseVersion(ignored);
+      if (ignoredDigits != null && !isNewer(latestDigits, ignoredDigits)) return;
     }
 
-    switch (EzCM.platform) {
+    switch (EzManager.platform) {
       case TargetPlatform.android:
         url = isGPlay ? (widget.gPlay ?? widget.github) : widget.github;
       case TargetPlatform.iOS:
@@ -161,6 +172,42 @@ class _EzUpdaterState extends State<EzUpdaterFAB> {
       default:
         url = widget.github;
     }
+
+    if (!mounted) return;
+    setState(() {
+      latestVersion = latest;
+      isLatest = false;
+    });
+  }
+
+  /// Offer to ignore [latestVersion]
+  Future<void> ignoreDialog() async {
+    if (latestVersion == null) return;
+    final String version = latestVersion!;
+
+    final bool? ignore = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dCon) => EzAlertDialog(
+        widget.config,
+        title: Text(widget.config.ezL10n.gUpdates, textAlign: TextAlign.center),
+        content: Text(
+          widget.config.ezL10n.gIgnoreUpdate(widget.appVersion, version),
+          textAlign: TextAlign.center,
+        ),
+        actions: ezActionPair(
+          widget.config,
+          confirmMsg: widget.config.ezL10n.gYes,
+          onConfirm: () => Navigator.of(dCon).pop(true),
+          denyMsg: widget.config.ezL10n.gCancel,
+          onDeny: () => Navigator.of(dCon).pop(false),
+        ),
+        needsClose: false,
+      ),
+    );
+    if (ignore != true) return;
+
+    await EzManager.setString(ignoreVersionKey, version);
+    if (mounted) setState(() => isLatest = true);
   }
 
   // Return the build //
@@ -171,35 +218,40 @@ class _EzUpdaterState extends State<EzUpdaterFAB> {
         forceFade: true,
         forceType: EzTransitionType.none,
         visible: !isLatest,
-        kid: widget.isWeb // Trinary required, if/else breaks iOS web links
-            ? FloatingActionButton(
-                heroTag: 'updater_FAB',
-                onPressed: () => showDialog(
-                  context: context,
-                  builder: (_) => EzAlertDialog(
-                    widget.config,
-                    title: Text(widget.config.ezL10n.gUpdates, textAlign: TextAlign.center),
-                    content: Text(hardRefresh(), textAlign: TextAlign.center),
+        kid: Tooltip(
+          message: widget.config.ezL10n.gUpdates,
+          triggerMode: TooltipTriggerMode.manual,
+          child: GestureDetector(
+            onLongPress: ignoreDialog,
+            child: widget.isWeb // Trinary required, if/else breaks iOS web links
+                ? FloatingActionButton(
+                    heroTag: 'updater_FAB',
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (_) => EzAlertDialog(
+                        widget.config,
+                        title: Text(widget.config.ezL10n.gUpdates, textAlign: TextAlign.center),
+                        content: Text(hardRefresh(), textAlign: TextAlign.center),
+                      ),
+                    ),
+                    backgroundColor: widget.config.secondaryFill.asColor,
+                    foregroundColor: widget.config.onSecondary,
+                    child: EzIcon(widget.config, Icons.update),
+                  )
+                : FloatingActionButton(
+                    heroTag: 'updater_FAB',
+                    onPressed: () => launchUrl(Uri.parse(url ?? widget.github!)),
+                    backgroundColor: widget.config.secondaryFill.asColor,
+                    foregroundColor: widget.config.onSecondary,
+                    child: EzIcon(widget.config, Icons.update),
                   ),
-                ),
-                tooltip: widget.config.ezL10n.gUpdates,
-                backgroundColor: widget.config.secondaryFill.asColor,
-                foregroundColor: widget.config.onSecondary,
-                child: EzIcon(widget.config, Icons.update),
-              )
-            : FloatingActionButton(
-                heroTag: 'updater_FAB',
-                onPressed: () => launchUrl(Uri.parse(url ?? widget.github!)),
-                tooltip: widget.config.ezL10n.gUpdates,
-                backgroundColor: widget.config.secondaryFill.asColor,
-                foregroundColor: widget.config.onSecondary,
-                child: EzIcon(widget.config, Icons.update),
-              ),
+          ),
+        ),
       );
 }
 
 class EzRebuildFAB extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// [FloatingActionButton] that rebuilds the app when pressed
   const EzRebuildFAB(this.config, {super.key});

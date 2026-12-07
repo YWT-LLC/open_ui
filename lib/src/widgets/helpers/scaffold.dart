@@ -9,7 +9,7 @@ import 'package:ywt_private/ywt_private.dart' as ywt;
 import 'package:material_ui/material_ui.dart';
 
 class EzScaffold extends Scaffold {
-  final EzCP config;
+  final EzProvider config;
 
   /// [List] of (preferably) [FloatingActionButton]s
   final List<Widget>? fabs;
@@ -28,9 +28,11 @@ class EzScaffold extends Scaffold {
     super.key,
     super.appBar,
     super.backgroundColor,
+    required super.body,
     super.drawer,
     super.endDrawer,
-    required super.body,
+    super.extendBody = true,
+    super.extendBodyBehindAppBar,
     required this.footer,
     this.footerAlign,
     required this.fabs,
@@ -55,7 +57,7 @@ class EzScaffold extends Scaffold {
 }
 
 class EzFooter extends StatelessWidget {
-  final EzCP config;
+  final EzProvider config;
 
   /// Hide the [contributeMessage] in [defaultLocale]
   /// [translateMessage]s are always present in other locales
