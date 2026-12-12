@@ -289,7 +289,7 @@ ThemeData ezThemeData(
     // Input decoration
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      contentPadding: EdgeInsets.all(design.margin),
+      contentPadding: EzInsets.wrap(design.margin),
       fillColor: inputBackground,
       prefixIconColor: colors.primary.asColor,
       iconColor: colors.primary.asColor,
