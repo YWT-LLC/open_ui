@@ -42,8 +42,11 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("debug")
             signingConfig = signingConfigs.getByName("release")
+        }
+        
+        getByName("debug") {
+            applicationIdSuffix = ".debug"
         }
     }
 }
