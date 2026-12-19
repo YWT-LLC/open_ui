@@ -295,23 +295,20 @@ class _ImageSettingState extends State<EzImageSetting> {
     // Only works on mobile
     if (!kIsWeb && EzManager.onMobile) {
       options.add(
-        ezWrap(
+        EzElevatedIconButton(
           widget.config,
-          child: EzElevatedIconButton(
-            widget.config,
-            onPressed: () async {
-              final String? picked = await ezImagePicker(
-                widget.config,
-                context: context,
-                source: ImageSource.camera,
-              );
+          onPressed: () async {
+            final String? picked = await ezImagePicker(
+              widget.config,
+              context: context,
+              source: ImageSource.camera,
+            );
 
-              fromLocal = true;
-              if (mCon.mounted) Navigator.of(mCon).pop(picked);
-            },
-            icon: EzIcon(widget.config, Icons.camera),
-            label: widget.config.ezL10n.dsFromCamera,
-          ),
+            fromLocal = true;
+            if (mCon.mounted) Navigator.of(mCon).pop(picked);
+          },
+          icon: EzIcon(widget.config, Icons.camera),
+          label: widget.config.ezL10n.dsFromCamera,
         ),
       );
     }
@@ -320,23 +317,20 @@ class _ImageSettingState extends State<EzImageSetting> {
     // Doesn't work on Web
     if (!kIsWeb) {
       options.add(
-        ezWrap(
+        EzElevatedIconButton(
           widget.config,
-          child: EzElevatedIconButton(
-            widget.config,
-            onPressed: () async {
-              final String? picked = await ezImagePicker(
-                widget.config,
-                context: context,
-                source: ImageSource.gallery,
-              );
+          onPressed: () async {
+            final String? picked = await ezImagePicker(
+              widget.config,
+              context: context,
+              source: ImageSource.gallery,
+            );
 
-              fromLocal = true;
-              if (mCon.mounted) Navigator.of(mCon).pop(picked);
-            },
-            icon: EzIcon(widget.config, Icons.folder_open),
-            label: widget.config.ezL10n.dsFromFile,
-          ),
+            fromLocal = true;
+            if (mCon.mounted) Navigator.of(mCon).pop(picked);
+          },
+          icon: EzIcon(widget.config, Icons.folder_open),
+          label: widget.config.ezL10n.dsFromFile,
         ),
       );
     }
@@ -344,128 +338,120 @@ class _ImageSettingState extends State<EzImageSetting> {
     // From network
     // Works everywhere
     options.add(
-      ezWrap(
+      EzElevatedIconButton(
         widget.config,
-        child: EzElevatedIconButton(
-          widget.config,
-          onPressed: () => showDialog(
-            context: context,
-            builder: (BuildContext dCon) => EzAlertDialog(
-              widget.config,
-              title: Text(widget.config.ezL10n.gEnterURL, textAlign: TextAlign.center),
-              content: Form(
-                child: EzRow(widget.config, children: <Widget>[
-                  // Field
-                  Expanded(
-                    child: TextFormField(
-                      autofillHints: const <String>[AutofillHints.url],
-                      autovalidateMode: AutovalidateMode.onUnfocus,
-                      controller: urlController,
-                      enabled: true,
-                      validator: validateUrl,
-                    ),
+        onPressed: () => showDialog(
+          context: context,
+          builder: (BuildContext dCon) => EzAlertDialog(
+            widget.config,
+            title: Text(widget.config.ezL10n.gEnterURL, textAlign: TextAlign.center),
+            content: Form(
+              child: EzRow(widget.config, children: <Widget>[
+                // Field
+                Expanded(
+                  child: TextFormField(
+                    autofillHints: const <String>[AutofillHints.url],
+                    autovalidateMode: AutovalidateMode.onUnfocus,
+                    controller: urlController,
+                    enabled: true,
+                    validator: validateUrl,
                   ),
-                  widget.config.rowMargin,
+                ),
+                widget.config.rowMargin,
 
-                  // Paste
-                  EzIconButton(
-                    widget.config,
-                    onPressed: () async {
-                      final String? clipText =
-                          (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-                      if (clipText != null) urlController.text = clipText;
-                    },
-                    tooltip: widget.config.ezL10n.gPaste,
-                    icon: EzIcon(widget.config, Icons.paste),
-                  ),
-                ]),
-              ),
-              actions: ezActionPair(
-                widget.config,
-                confirmMsg: widget.config.ezL10n.gApply,
-                onConfirm: () async {
-                  closeKeyboard(dCon);
-
-                  // Validate the URL
-                  final String url = urlController.text.trim();
-                  if (validateUrl(url) != null) return;
-
-                  // Verify that the image is accessible
-                  try {
-                    final Completer<void> completer = Completer<void>();
-                    final ImageStream stream =
-                        NetworkImage(url).resolve(const ImageConfiguration());
-
-                    late ImageStreamListener listener;
-                    listener = ImageStreamListener(
-                      // onImage (onSuccess)
-                      (_, __) {
-                        completer.complete();
-                        stream.removeListener(listener);
-                      },
-                      onError: (Object error, StackTrace? stackTrace) {
-                        completer.completeError(error, stackTrace);
-                        stream.removeListener(listener);
-                      },
-                    );
-
-                    stream.addListener(listener);
-                    await completer.future;
-                  } catch (e) {
-                    if (dCon.mounted) Navigator.of(dCon).pop();
-                    if (mCon.mounted) Navigator.of(mCon).pop();
-
-                    final String errorMsg =
-                        '${e.toString()}\n\n${widget.config.ezL10n.dsImgPermission}';
-                    (mounted)
-                        ? ezLogAlert(
-                            widget.config,
-                            context: context,
-                            title: widget.config.ezL10n.dsImgGetFailed,
-                            message: errorMsg,
-                          )
-                        : ezLog(errorMsg);
-                    return;
-                  }
-
-                  if (dCon.mounted) Navigator.of(dCon).pop(url);
-                  if (mCon.mounted) Navigator.of(mCon).pop(url);
-                },
-                confirmIsDestructive: true,
-                denyMsg: widget.config.ezL10n.gCancel,
-                onDeny: () => Navigator.of(dCon).pop(),
-              ),
-              needsClose: false,
+                // Paste
+                EzIconButton(
+                  widget.config,
+                  onPressed: () async {
+                    final String? clipText = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+                    if (clipText != null) urlController.text = clipText;
+                  },
+                  tooltip: widget.config.ezL10n.gPaste,
+                  icon: EzIcon(widget.config, Icons.paste),
+                ),
+              ]),
             ),
+            actions: ezActionPair(
+              widget.config,
+              confirmMsg: widget.config.ezL10n.gApply,
+              onConfirm: () async {
+                closeKeyboard(dCon);
+
+                // Validate the URL
+                final String url = urlController.text.trim();
+                if (validateUrl(url) != null) return;
+
+                // Verify that the image is accessible
+                try {
+                  final Completer<void> completer = Completer<void>();
+                  final ImageStream stream = NetworkImage(url).resolve(const ImageConfiguration());
+
+                  late ImageStreamListener listener;
+                  listener = ImageStreamListener(
+                    // onImage (onSuccess)
+                    (_, __) {
+                      completer.complete();
+                      stream.removeListener(listener);
+                    },
+                    onError: (Object error, StackTrace? stackTrace) {
+                      completer.completeError(error, stackTrace);
+                      stream.removeListener(listener);
+                    },
+                  );
+
+                  stream.addListener(listener);
+                  await completer.future;
+                } catch (e) {
+                  if (dCon.mounted) Navigator.of(dCon).pop();
+                  if (mCon.mounted) Navigator.of(mCon).pop();
+
+                  final String errorMsg =
+                      '${e.toString()}\n\n${widget.config.ezL10n.dsImgPermission}';
+                  (mounted)
+                      ? ezLogAlert(
+                          widget.config,
+                          context: context,
+                          title: widget.config.ezL10n.dsImgGetFailed,
+                          message: errorMsg,
+                        )
+                      : ezLog(errorMsg);
+                  return;
+                }
+
+                if (dCon.mounted) Navigator.of(dCon).pop(url);
+                if (mCon.mounted) Navigator.of(mCon).pop(url);
+              },
+              confirmIsDestructive: true,
+              denyMsg: widget.config.ezL10n.gCancel,
+              onDeny: () => Navigator.of(dCon).pop(),
+            ),
+            needsClose: false,
           ),
-          icon: EzIcon(widget.config, Icons.computer_outlined),
-          label: widget.config.ezL10n.dsFromNetwork,
         ),
+        icon: EzIcon(widget.config, Icons.computer_outlined),
+        label: widget.config.ezL10n.dsFromNetwork,
       ),
     );
 
     // Solid color (optional)
     if (widget.allowSolidColor) {
       options.add(
-        ezWrap(
+        EzElevatedIconButton(
           widget.config,
-          child: EzElevatedIconButton(
-            widget.config,
-            onPressed: () async {
-              final String cleaned = storedIsColor(currPath)
-                  ? currPath!
-                  : widget.config.surfaceContainerFill.asColor.toARGB32().toString();
+          onPressed: () async {
+            final String cleaned = storedIsColor(currPath)
+                ? currPath!
+                : widget.config.surfaceContainerFill.asColor.toARGB32().toString();
 
-              final String? chosen = await ezColorPicker(
-                widget.config,
-                context: context,
-                picking: cleaned,
-              );
-              if (chosen != null) await EzManager.setString(widget.pathKey, chosen);
-            },
-            icon: EzIcon(widget.config, Icons.color_lens),
-            label: widget.config.ezL10n.dsSolidColor,
-          ),
+            final String? chosen = await ezColorPicker(
+              widget.config,
+              context: context,
+              picking: cleaned,
+            );
+            if (chosen != null) await EzManager.setString(widget.pathKey, chosen);
+          },
+          icon: EzIcon(widget.config, Icons.color_lens),
+          label: widget.config.ezL10n.dsSolidColor,
         ),
       );
     }
@@ -473,21 +459,18 @@ class _ImageSettingState extends State<EzImageSetting> {
     // Reset
     if (defaultPath != null && defaultPath != noImageValue) {
       options.add(
-        ezWrap(
+        EzElevatedIconButton(
           widget.config,
-          child: EzElevatedIconButton(
-            widget.config,
-            onPressed: () async {
-              await fileCleanup();
-              await EzManager.remove(widget.pathKey);
+          onPressed: () async {
+            await fileCleanup();
+            await EzManager.remove(widget.pathKey);
 
-              if (mCon.mounted) {
-                Navigator.of(mCon).pop(defaultPath);
-              }
-            },
-            icon: EzIcon(widget.config, Icons.refresh),
-            label: widget.config.ezL10n.dsResetIt,
-          ),
+            if (mCon.mounted) {
+              Navigator.of(mCon).pop(defaultPath);
+            }
+          },
+          icon: EzIcon(widget.config, Icons.refresh),
+          label: widget.config.ezL10n.dsResetIt,
         ),
       );
     }
@@ -495,19 +478,16 @@ class _ImageSettingState extends State<EzImageSetting> {
     // Clear (optional)
     if (widget.allowClear && currPath != noImageValue) {
       options.add(
-        ezWrap(
+        EzElevatedIconButton(
           widget.config,
-          child: EzElevatedIconButton(
-            widget.config,
-            onPressed: () async {
-              await fileCleanup();
-              await EzManager.setString(widget.pathKey, noImageValue);
+          onPressed: () async {
+            await fileCleanup();
+            await EzManager.setString(widget.pathKey, noImageValue);
 
-              if (mCon.mounted) Navigator.of(mCon).pop(noImageValue);
-            },
-            icon: EzIcon(widget.config, Icons.clear),
-            label: widget.clearLabel ?? widget.config.ezL10n.dsClearIt,
-          ),
+            if (mCon.mounted) Navigator.of(mCon).pop(noImageValue);
+          },
+          icon: EzIcon(widget.config, Icons.clear),
+          label: widget.clearLabel ?? widget.config.ezL10n.dsClearIt,
         ),
       );
     }
@@ -529,7 +509,7 @@ class _ImageSettingState extends State<EzImageSetting> {
         ),
         widget.config.spacer,
       ],
-      EzWrap(children: options),
+      EzWrap(widget.config, children: options),
       if (widget.setColors == null)
         Padding(
           padding: EdgeInsets.symmetric(vertical: widget.config.spacing / 2),

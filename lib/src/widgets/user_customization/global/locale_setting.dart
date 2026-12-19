@@ -61,11 +61,9 @@ class _LocaleSettingState extends State<EzLocaleSetting> {
                 widget.config,
                 children: <Widget>[
                   EzWrap(
+                    widget.config,
                     children: locales
-                        .map(
-                          (Locale locale) => ezWrap(
-                            widget.config,
-                            child: EzElevatedIconButton(
+                        .map((Locale locale) => EzElevatedIconButton(
                               widget.config,
                               onPressed: () async {
                                 // Check for no change
@@ -90,9 +88,7 @@ class _LocaleSettingState extends State<EzLocaleSetting> {
                                 inDistress: widget.inDistress.contains(locale.countryCode),
                               ),
                               label: ezLocaleName(locale, mCon),
-                            ),
-                          ),
-                        )
+                            ))
                         .toList(),
                   ),
                   widget.config.spacer,

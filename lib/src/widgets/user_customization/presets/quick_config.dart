@@ -61,10 +61,10 @@ class _Options extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ezModalScroll(config, children: <Widget>[
-        EzWrap(children: <Widget>[
-          ezWrap(config, child: EzBigButtonsConfig(config, updateBoth: false, extra: extraBig)),
-          ezWrap(config, child: EzHighVisibilityConfig(config, updateBoth: false, extra: extraVis)),
-          ezWrap(config, child: EzChalkboardConfig(config, autoConfirm: false, extra: extraChalk)),
+        EzWrap(config, children: <Widget>[
+          EzBigButtonsConfig(config, updateBoth: false, extra: extraBig),
+          EzHighVisibilityConfig(config, updateBoth: false, extra: extraVis),
+          EzChalkboardConfig(config, autoConfirm: false, extra: extraChalk),
         ]),
         EzSpacer(config.spacing * 1.5),
       ]);
