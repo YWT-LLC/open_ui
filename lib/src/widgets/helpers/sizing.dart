@@ -3,7 +3,6 @@
  * See LICENSE for distribution and usage details.
  */
 
-import '../../../open_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EzInsets extends EdgeInsets {
@@ -18,16 +17,3 @@ class EzInsets extends EdgeInsets {
   /// [EdgeInsets].all([base] / 2)
   const EzInsets.wrap(double base) : super.all(base / 2);
 }
-
-/// Ezly add (override-able) [EzInsets.wrap] padding to [child]
-Widget ezWrap(
-  EzProvider config, {
-  Key? key,
-  required Widget child,
-  EdgeInsets? padding,
-}) =>
-    Padding(
-      key: key,
-      padding: padding ?? EzInsets.wrap(config.spacing),
-      child: child,
-    );
